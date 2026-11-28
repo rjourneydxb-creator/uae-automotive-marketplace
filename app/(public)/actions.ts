@@ -5,6 +5,8 @@ import { getIpHash } from "@/lib/request";
 import { sendEmail } from "@/lib/email";
 import { site } from "@/lib/site";
 import { contactSchema, enquirySchema, type ActionState } from "@/lib/validation/enquiry";
+import { reportSchema } from "@/lib/validation/listing";
+import { getCurrentUser } from "@/lib/auth/session";
 
 const HOUR = 60 * 60 * 1000;
 const UNAVAILABLE = "Messages can't be sent right now. Please call or WhatsApp the seller instead.";
@@ -96,5 +98,32 @@ export async function sendContactMessage(_prev: ActionState, formData: FormData)
   if (process.env.CONTACT_INBOX) {
     await sendEmail({ to: process.env.CONTACT_INBOX, subject: `Contact form: ${d.subject || d.name}`, replyTo: d.email, text: `${d.name} <${d.email}> ${d.phone ?? ""}\n\n${d.message}` });
   }
+  return { ok: true };
+}
+
+export async function reportListing(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (formData.get("website")) return { ok: true };
+  const parsed = reportSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return { error: "Reporting isn't available right now. Please use the contact form." };
+
+  const admin = createAdminClient();
+  const ipHash = await getIpHash();
+  const user = await getCurrentUser();
+  const { count } = await admin
+    .from("listing_reports")
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", ipHash)
+    .gte("created_at", new Date(Date.now() - 24 * HOUR).toISOString());
+  if ((count ?? 0) >= 10) return { error: "You've sent several reports today. Please use the contact form." };
+
+  const { error } = await admin.from("listing_reports").insert({
+    listing_id: parsed.data.listingId,
+    reporter_id: user?.id ?? null,
+    reason: parsed.data.reason,
+    details: parsed.data.details || null,
+    ip_hash: ipHash,
+  });
+  if (error) return { error: "Something went wrong. Please try again." };
   return { ok: true };
 }

@@ -5,6 +5,7 @@ import { ListingCard } from "@/components/listings/listing-card";
 import { FilterForm } from "@/components/search/filter-form";
 import { Pagination } from "@/components/search/pagination";
 import { SortSelect } from "@/components/search/sort-select";
+import { SaveSearchButton } from "@/components/search/save-search-button";
 import { getEmirates, getMakes, getModels } from "@/lib/data/reference";
 import { activeFilterCount, parseFilters, toQueryString, type SearchFilters } from "@/lib/search/filters";
 import { searchListings } from "@/lib/search/query";
@@ -31,6 +32,12 @@ export async function searchMetadata(category: Category, searchParams: Promise<S
     robots: indexable ? undefined : { index: false, follow: true },
     openGraph: { title: category.title, description: category.description, url: category.path, siteName: site.name, type: "website" },
   };
+}
+
+function searchName(category: Category, f: SearchFilters, makes: { slug: string; name: string }[]) {
+  const make = makes.find((m) => m.slug === f.make)?.name;
+  const parts = [make, f.model?.replace(/-/g, " "), f.price_max ? `under AED ${f.price_max.toLocaleString("en-AE")}` : null, f.emirate ? `in ${f.emirate.replace(/-/g, " ")}` : null].filter(Boolean);
+  return parts.length ? `${category.name}: ${parts.join(" ")}` : category.name;
 }
 
 export async function SearchPage({ category, searchParams }: { category: Category; searchParams: Promise<SP> }) {
@@ -65,7 +72,10 @@ export async function SearchPage({ category, searchParams }: { category: Categor
             <h2 id="results-heading" className="text-sm text-muted-foreground">
               {result.total.toLocaleString("en-AE")} {result.total === 1 ? "car" : "cars"} found
             </h2>
-            <SortSelect value={filters.sort ?? "newest"} baseHref={sortBase} />
+            <div className="flex flex-wrap items-center gap-3">
+              <SaveSearchButton path={category.path} query={toQueryString({ ...filters, page: undefined }, category.preset)} name={searchName(category, filters, makes)} />
+              <SortSelect value={filters.sort ?? "newest"} baseHref={sortBase} />
+            </div>
           </div>
 
           {result.listings.length === 0 ? (

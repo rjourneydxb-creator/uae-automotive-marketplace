@@ -1,4 +1,4 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "crons": [{ "path": "/api/cron/expire-listings", "schedule": "0 22 * * *" }]
 }

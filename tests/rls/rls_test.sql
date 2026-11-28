@@ -190,6 +190,28 @@ do $$ begin
   assert (select count(*) from public.dealers) = 1, 'admin reads unverified dealer';
 end $$;
 
+do $$ begin
+  assert (select count(*) from public.contact_messages) = 0, 'admin reads contact messages (none yet)';
+  begin
+    perform public.expire_listings();
+    raise exception 'FAIL: signed-in user ran expire_listings';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Expiry job (service role) -------------------------------------------
+reset role;
+insert into public.listings (seller_id, make_id, model_id, title, slug, price_aed, year, status, published_at, expires_at)
+select '00000000-0000-0000-0000-00000000000b', (select v::bigint from ids where k='make'), (select v::bigint from ids where k='model'),
+       '', 'x', 50000, 2020, 'published', now() - interval '70 days', now() - interval '1 day';
+set local role service_role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+do $$ begin
+  assert public.expire_listings() = 1, 'expire_listings expires exactly the overdue listing (not demo cars)';
+  assert (select count(*) from public.listings where seller_id = '00000000-0000-0000-0000-00000000000b' and status = 'expired') = 1, 'overdue listing is expired';
+  assert (select count(*) from public.listings where is_demo and status = 'published') > 0, 'demo cars stay published';
+end $$;
+
 reset role;
 \echo 'All RLS tests passed'
 rollback;
