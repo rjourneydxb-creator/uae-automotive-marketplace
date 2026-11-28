@@ -1,6 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { mainNav, site } from "@/lib/site";
 import { UserNav } from "./user-nav";
+import { T } from "@/components/i18n/t";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 export function SiteHeader() {
   return (
@@ -9,14 +11,15 @@ export function SiteHeader() {
         <Link href="/" className="text-lg font-bold tracking-tight text-primary">
           {site.name}
         </Link>
-        <nav aria-label="Main" className="hidden flex-1 items-center gap-5 text-sm md:flex">
+        <nav aria-label="Main navigation" className="hidden flex-1 items-center gap-5 text-sm md:flex">
           {mainNav.map((item) => (
             <Link key={item.href} href={item.href} className="text-muted-foreground hover:text-foreground">
-              {item.label}
+              <T k={item.key} />
             </Link>
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-2">
+          <LanguageSwitcher />
           <UserNav />
         </div>
       </div>

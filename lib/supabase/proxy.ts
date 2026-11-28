@@ -6,8 +6,14 @@ const PROTECTED_PREFIXES = ["/dashboard", "/dealer-dashboard", "/admin"];
 
 // Refreshes the Supabase session cookie on every request and does an optimistic
 // redirect for protected areas. Real authorization happens on the server and in RLS.
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+export async function updateSession(request: NextRequest, rewriteTo?: string) {
+  const pass = () => {
+    if (!rewriteTo) return NextResponse.next({ request });
+    const url = request.nextUrl.clone();
+    url.pathname = rewriteTo;
+    return NextResponse.rewrite(url, { request });
+  };
+  let response = pass();
   if (!hasSupabaseEnv()) return response;
 
   const supabase = createServerClient(
@@ -20,7 +26,7 @@ export async function updateSession(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = pass();
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },

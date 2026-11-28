@@ -14,10 +14,10 @@ export const site = {
 } as const;
 
 export const mainNav = [
-  { label: "Buy Cars", href: "/cars-for-sale/" },
-  { label: "Used Cars", href: "/used-cars-for-sale/" },
-  { label: "New Cars", href: "/new-cars-for-sale/" },
-  { label: "Sell Your Car", href: "/sell-your-car/" },
-  { label: "Dealers", href: "/car-dealers/" },
-  { label: "Guides", href: "/car-guides/" },
+  { key: "nav.buy", label: "Buy Cars", href: "/cars-for-sale/" },
+  { key: "nav.used", label: "Used Cars", href: "/used-cars-for-sale/" },
+  { key: "nav.new", label: "New Cars", href: "/new-cars-for-sale/" },
+  { key: "nav.sell", label: "Sell Your Car", href: "/sell-your-car/" },
+  { key: "nav.dealers", label: "Dealers", href: "/car-dealers/" },
+  { key: "nav.guides", label: "Guides", href: "/car-guides/" },
 ] as const;
