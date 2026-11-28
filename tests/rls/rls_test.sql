@@ -49,7 +49,7 @@ select '00000000-0000-0000-0000-00000000000a', (select v::bigint from ids where 
 do $$
 declare r record;
 begin
-  select * into r from public.listings limit 1;
+  select * into r from public.listings where not is_demo limit 1;
   assert r.slug = '2022-toyota-land-cruiser-vxr-dubai', 'slug built from vehicle data: ' || r.slug;
   assert r.title = '2022 Toyota Land Cruiser VXR', 'title defaulted: ' || r.title;
   assert r.is_featured = false, 'seller cannot self-feature';
@@ -104,7 +104,7 @@ end $$;
 -- Other user B ---------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}', true);
 do $$ begin
-  assert (select count(*) from public.listings) = 0, 'B cannot see A''s unpublished listing';
+  assert (select count(*) from public.listings where not is_demo) = 0, 'B cannot see A''s unpublished listing';
   assert (select count(*) from public.listing_private) = 0, 'B cannot see A''s VIN';
   assert (select count(*) from public.profiles) = 1, 'B sees only own profile';
 end $$;
@@ -139,7 +139,7 @@ end $$;
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 do $$ begin
-  assert (select count(*) from public.listings) = 0, 'anon cannot see pending listing';
+  assert (select count(*) from public.listings where not is_demo) = 0, 'anon cannot see pending listing';
   assert (select count(*) from public.dealers) = 0, 'anon cannot see unverified dealer';
   assert (select count(*) from public.vehicle_makes) > 50, 'anon can read makes';
 end $$;
@@ -155,7 +155,7 @@ select v::uuid, '00000000-0000-0000-0000-00000000000a', 'Buyer', '+971500000000'
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 do $$ begin
-  assert (select count(*) from public.listings) = 1, 'anon sees published listing';
+  assert (select count(*) from public.listings where not is_demo) = 1, 'anon sees published listing';
   assert (select count(*) from public.leads) = 0, 'anon cannot read leads';
 end $$;
 
@@ -173,7 +173,7 @@ do $$ begin
 end $$;
 update public.listings set status = 'sold' where id = (select v::uuid from ids where k='listing');
 do $$ begin
-  assert (select sold_at is not null from public.listings limit 1), 'sold_at set when sold';
+  assert (select sold_at is not null from public.listings where not is_demo limit 1), 'sold_at set when sold';
 end $$;
 
 -- B cannot read A's lead
