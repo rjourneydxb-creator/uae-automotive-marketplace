@@ -17,6 +17,9 @@ const columns = [
     links: [
       { label: "Sell your car", href: "/sell-your-car/" },
       { label: "Dealer sign-up", href: "/dealer-register/" },
+      { label: "Car dealers", href: "/car-dealers/" },
+      { label: "Car loan calculator", href: "/car-loan-calculator/" },
+      { label: "Car guides", href: "/car-guides/" },
     ],
   },
   {

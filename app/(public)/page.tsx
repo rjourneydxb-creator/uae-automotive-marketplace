@@ -69,7 +69,7 @@ export default async function HomePage() {
           <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {popularMakes.map((m) => (
               <li key={m.slug}>
-                <Link href={`/cars-for-sale/?make=${m.slug}`} className="block rounded-md border bg-background px-3 py-2.5 text-center text-sm font-medium hover:border-primary">{m.name}</Link>
+                <Link href={`/cars-for-sale/${m.slug}/`} className="block rounded-md border bg-background px-3 py-2.5 text-center text-sm font-medium hover:border-primary">{m.name}</Link>
               </li>
             ))}
           </ul>
@@ -80,7 +80,7 @@ export default async function HomePage() {
         <h2 id="emirates-heading" className="text-2xl font-bold">Browse by emirate</h2>
         <ul className="mt-6 flex flex-wrap gap-2">
           {emirates.map((e) => (
-            <li key={e.slug}><Link href={`/cars-for-sale/?emirate=${e.slug}`} className="inline-block rounded-full border px-4 py-1.5 text-sm hover:bg-muted">Cars in {e.name}</Link></li>
+            <li key={e.slug}><Link href={`/used-cars-for-sale/${e.slug}/`} className="inline-block rounded-full border px-4 py-1.5 text-sm hover:bg-muted">Used cars in {e.name}</Link></li>
           ))}
         </ul>
       </section>

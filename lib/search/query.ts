@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { hasSupabaseEnv } from "@/lib/env";
 import { getEmirates, getLocations, getMakes, getModels, getSynonyms } from "@/lib/data/reference";
@@ -112,3 +113,6 @@ export async function getSimilarListings(l: { id: string; make_id: number; model
   if (error) throw error;
   return (data ?? []) as unknown as ListingSummary[];
 }
+
+/** Per-request memo so generateMetadata and the page share one query. Key is JSON of the filters. */
+export const searchListingsCached = cache((key: string) => searchListings(JSON.parse(key) as SearchFilters));

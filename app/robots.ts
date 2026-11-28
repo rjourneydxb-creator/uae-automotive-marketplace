@@ -12,6 +12,6 @@ export default function robots(): MetadataRoute.Robots {
         }
       : // Previews, local builds and production before launch are never indexed.
         { userAgent: "*", disallow: "/" },
-    sitemap: `${site.url}/sitemap.xml`,
+    sitemap: [`${site.url}/sitemap.xml`, `${site.url}/listings-sitemap/sitemap.xml`],
   };
 }

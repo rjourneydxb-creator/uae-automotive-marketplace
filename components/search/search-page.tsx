@@ -8,7 +8,7 @@ import { SortSelect } from "@/components/search/sort-select";
 import { SaveSearchButton } from "@/components/search/save-search-button";
 import { getEmirates, getMakes, getModels } from "@/lib/data/reference";
 import { activeFilterCount, parseFilters, toQueryString, type SearchFilters } from "@/lib/search/filters";
-import { searchListings } from "@/lib/search/query";
+import { searchListingsCached } from "@/lib/search/query";
 import { CATEGORY_LIST, type Category } from "@/lib/search/categories";
 import { site } from "@/lib/site";
 
@@ -24,7 +24,7 @@ export async function searchMetadata(category: Category, searchParams: Promise<S
   const extra = activeFilterCount(filters, category.preset);
   const page = filters.page ?? 1;
   // Filtered combinations are thin duplicates: keep them out of the index and point to the clean page.
-  const indexable = extra === 0;
+  const indexable = extra === 0 && !category.noindex;
   return {
     title: page > 1 ? `${category.title} - Page ${page}` : category.title,
     description: category.description,
@@ -40,9 +40,9 @@ function searchName(category: Category, f: SearchFilters, makes: { slug: string;
   return parts.length ? `${category.name}: ${parts.join(" ")}` : category.name;
 }
 
-export async function SearchPage({ category, searchParams }: { category: Category; searchParams: Promise<SP> }) {
+export async function SearchPage({ category, searchParams, children }: { category: Category; searchParams: Promise<SP>; children?: React.ReactNode }) {
   const filters = resolveFilters(category, await searchParams);
-  const [result, makes, models, emirates] = await Promise.all([searchListings(filters), getMakes(), getModels(), getEmirates()]);
+  const [result, makes, models, emirates] = await Promise.all([searchListingsCached(JSON.stringify(filters)), getMakes(), getModels(), getEmirates()]);
   const makeSlugById = new Map(makes.map((m) => [m.id, m.slug]));
   const modelOptions = models.map((m) => ({ slug: m.slug, name: m.name, make: makeSlugById.get(m.make_id) ?? "" }));
   const hrefFor = (p: number) => `${category.path}${toQueryString({ ...filters, page: p }, category.preset)}`;
@@ -51,7 +51,7 @@ export async function SearchPage({ category, searchParams }: { category: Categor
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
-      <Breadcrumbs items={category.path === "/cars-for-sale/" ? [{ name: category.name, href: category.path }] : [{ name: "Cars for sale", href: "/cars-for-sale/" }, { name: category.name, href: category.path }]} />
+      <Breadcrumbs items={category.crumbs ?? (category.path === "/cars-for-sale/" ? [{ name: category.name, href: category.path }] : [{ name: "Cars for sale", href: "/cars-for-sale/" }, { name: category.name, href: category.path }])} />
       <header className="mt-4">
         <h1 className="text-3xl font-bold tracking-tight">{category.h1}</h1>
         <p className="mt-2 max-w-3xl text-muted-foreground">{category.intro}</p>
@@ -95,6 +95,8 @@ export async function SearchPage({ category, searchParams }: { category: Categor
           <div className="mt-8">
             <Pagination page={result.page} pageCount={result.pageCount} hrefFor={hrefFor} />
           </div>
+
+          {children}
 
           <nav aria-label="Related searches" className="mt-12 border-t pt-6">
             <h2 className="font-semibold">Popular searches</h2>

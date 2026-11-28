@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.4.0
       - name: Start local Supabase database and apply all migrations
         run: supabase db start
       - name: Run RLS and business-rule tests

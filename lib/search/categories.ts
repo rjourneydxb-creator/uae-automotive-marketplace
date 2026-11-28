@@ -8,6 +8,10 @@ export type Category = {
   description: string;
   intro: string;
   preset: SearchFilters;
+  /** Breadcrumbs after Home; defaults to Cars for sale > name. */
+  crumbs?: { name: string; href: string }[];
+  /** Keep the page out of the index (e.g. too few cars). */
+  noindex?: boolean;
 };
 
 const c = (path: string, name: string, h1: string, title: string, description: string, intro: string, preset: SearchFilters = {}): Category =>
