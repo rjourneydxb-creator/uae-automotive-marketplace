@@ -12,3 +12,8 @@ export function formatAed(value: number) {
     maximumFractionDigits: 0,
   }).format(value);
 }
+
+/** ISO timestamp for n days before now (server-side queries). */
+export function daysAgoIso(days: number) {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}

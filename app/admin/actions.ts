@@ -121,3 +121,41 @@ export async function setUserStatus(userId: string, status: "active" | "suspende
   revalidatePath("/admin/users/");
   return {};
 }
+
+export async function verifyDealer(dealerId: string): Promise<Result> {
+  let ctx;
+  try { ctx = await staffClient(); } catch (e) { return { error: (e as Error).message }; }
+  const { user, admin } = ctx;
+  const { data: d } = await admin.from("dealers").select("id, owner_id, business_name, slug, verification_status, email").eq("id", dealerId).maybeSingle();
+  if (!d) return { error: "Dealer not found." };
+  const update = { verification_status: "verified", verified_at: new Date().toISOString(), rejection_reason: null };
+  const { error } = await admin.from("dealers").update(update).eq("id", dealerId);
+  if (error) return { error: "Couldn't verify the dealer." };
+  // Give the owner the dealer role (never downgrade staff accounts).
+  await admin.from("profiles").update({ role: "dealer_owner" }).eq("id", d.owner_id).in("role", ["user", "dealer_staff"]);
+  await audit(admin, { actorId: user.id, action: "dealer.verify", entity: "dealer", entityId: dealerId, oldValues: { verification_status: d.verification_status }, newValues: update });
+  await notifySeller(admin, d.owner_id, `${d.business_name} is verified`, `Your dealership "${d.business_name}" is now verified on ${site.name}. Your public profile: ${site.url}/dealers/${d.slug}/`);
+  revalidatePath("/admin/dealers/");
+  revalidatePath("/car-dealers/", "layout");
+  revalidatePath(`/dealers/${d.slug}/`);
+  return {};
+}
+
+export async function rejectDealer(dealerId: string, reason: string): Promise<Result> {
+  const text = reason.trim();
+  if (text.length < 5 || text.length > 500) return { error: "Give the dealer a reason (5 to 500 characters)." };
+  let ctx;
+  try { ctx = await staffClient(); } catch (e) { return { error: (e as Error).message }; }
+  const { user, admin } = ctx;
+  const { data: d } = await admin.from("dealers").select("id, owner_id, business_name, slug, verification_status").eq("id", dealerId).maybeSingle();
+  if (!d) return { error: "Dealer not found." };
+  const update = { verification_status: "rejected", verified_at: null, rejection_reason: text };
+  const { error } = await admin.from("dealers").update(update).eq("id", dealerId);
+  if (error) return { error: "Couldn't update the dealer." };
+  await audit(admin, { actorId: user.id, action: "dealer.reject", entity: "dealer", entityId: dealerId, oldValues: { verification_status: d.verification_status }, newValues: update });
+  await notifySeller(admin, d.owner_id, `Verification update for ${d.business_name}`, `We couldn't verify "${d.business_name}" yet:\n\n${text}\n\nUpdate your dealer profile to resubmit: ${site.url}/dealer-dashboard/profile/`);
+  revalidatePath("/admin/dealers/");
+  revalidatePath("/car-dealers/", "layout");
+  revalidatePath(`/dealers/${d.slug}/`);
+  return {};
+}

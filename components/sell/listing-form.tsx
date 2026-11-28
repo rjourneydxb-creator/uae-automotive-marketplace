@@ -64,6 +64,7 @@ export function ListingForm({
   return (
     <form action={action} className="space-y-6" noValidate>
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
+      {!initial.id && typeof initial.dealer_id === "string" && <input type="hidden" name="dealer_id" value={initial.dealer_id} />}
       <SellSteps current={step} onSelect={(i) => i <= 2 && setStep(i)} />
 
       <section hidden={step !== 0} className="space-y-4" aria-label="Your car">
