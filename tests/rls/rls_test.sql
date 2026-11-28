@@ -135,6 +135,28 @@ do $$ begin
   end;
 end $$;
 
+-- B (dealer owner) invites A by email; B cannot set a rejection reason
+insert into public.dealer_members (dealer_id, invited_email, staff_role, status)
+values ((select v::uuid from ids where k='dealer'), 'SELLER@test.local', 'sales', 'invited');
+update public.dealers set rejection_reason = 'self-cleared';
+do $$ begin
+  assert (select rejection_reason from public.dealers) is null, 'dealer cannot set its own rejection reason';
+end $$;
+
+-- A claims the invitation
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+do $$ begin
+  assert public.claim_dealer_invites() = 1, 'invite claimed by matching email (case-insensitive)';
+  assert public.is_dealer_member((select v::uuid from ids where k='dealer')), 'A is now an active dealer member';
+  assert (select role from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 'dealer_staff', 'A becomes dealer_staff';
+  assert public.claim_dealer_invites() = 0, 'claiming twice does nothing';
+  begin
+    update public.dealer_members set staff_role = 'manager' where user_id = '00000000-0000-0000-0000-00000000000a';
+    if found then raise exception 'FAIL: sales member promoted self'; end if;
+  end;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}', true);
+
 -- Anonymous visitor ------------------------------------------------------
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);

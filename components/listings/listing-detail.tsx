@@ -9,6 +9,7 @@ import { Gallery } from "@/components/listings/gallery";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { ReportForm } from "@/components/forms/report-form";
 import { SaveButton } from "@/components/listings/save-button";
+import { ViewBeacon } from "@/components/listings/view-beacon";
 import { Button } from "@/components/ui/button";
 import { getListingByPublicId, type ListingDetail } from "@/lib/data/listing";
 import { getSimilarListings } from "@/lib/search/query";
@@ -141,7 +142,7 @@ export async function ListingDetailPage({ condition, param }: { condition: "new"
             <div className="mt-4 border-t pt-4">
               <p className="text-sm text-muted-foreground">{l.dealer ? "Dealer" : "Private seller"}</p>
               <p className="flex items-center gap-1 font-semibold">
-                {l.dealer ? <Link href={`/car-dealers/${l.dealer.slug}/`} className="hover:underline">{sellerName}</Link> : sellerName}
+                {l.dealer ? <Link href={`/dealers/${l.dealer.slug}/`} className="hover:underline">{sellerName}</Link> : sellerName}
                 {l.dealer?.verification_status === "verified" && <BadgeCheck className="size-4 text-primary" aria-label="Verified dealer" />}
               </p>
             </div>
@@ -177,6 +178,7 @@ export async function ListingDetailPage({ condition, param }: { condition: "new"
         </section>
       )}
 
+      {!l.is_demo && <ViewBeacon listingId={l.id} />}
       <JsonLd
         data={{
           "@context": "https://schema.org",

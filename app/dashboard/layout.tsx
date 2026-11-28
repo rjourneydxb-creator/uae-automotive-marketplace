@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/site-header";
 import { requireUser } from "@/lib/auth/session";
+import { getMyDealer } from "@/lib/data/dealers";
 
 export const metadata: Metadata = { title: "My account", robots: { index: false, follow: false } };
 
@@ -17,6 +18,7 @@ const NAV = [
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   const user = await requireUser();
   const isStaff = user.profile?.role === "admin" || user.profile?.role === "moderator";
+  const dealer = await getMyDealer();
   return (
     <>
       <SiteHeader />
@@ -26,6 +28,11 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
             {NAV.map((n) => (
               <li key={n.href}><Link href={n.href} className="block whitespace-nowrap rounded-md px-3 py-2 text-sm hover:bg-muted">{n.label}</Link></li>
             ))}
+            <li>
+              <Link href={dealer ? "/dealer-dashboard/" : "/dealer-register/"} className="block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-primary hover:bg-muted">
+                {dealer ? "Dealer dashboard" : "Become a dealer"}
+              </Link>
+            </li>
             {isStaff && <li><Link href="/admin/" className="block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-primary hover:bg-muted">Admin</Link></li>}
           </ul>
         </nav>

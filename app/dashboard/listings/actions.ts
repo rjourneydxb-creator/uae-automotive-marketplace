@@ -21,6 +21,7 @@ function friendly(error: { message: string } | null) {
   if (!error) return "Something went wrong. Please try again.";
   if (error.message.includes("does not belong to make")) return "That model doesn't match the make you chose.";
   if (error.message.includes("Status change")) return "That action isn't available for this listing right now.";
+  if (error.message.includes("not a member of this dealer")) return "You're not a member of that dealer account.";
   return "Something went wrong. Please try again.";
 }
 
@@ -34,6 +35,9 @@ export async function saveListing(_prev: ActionState, formData: FormData): Promi
   const id = (formData.get("id") as string) || null;
   const supabase = await createClient();
 
+  // The database checks that the user is an active member of this dealer.
+  const rawDealer = formData.get("dealer_id");
+  const dealerId = typeof rawDealer === "string" && /^[0-9a-f-]{36}$/.test(rawDealer) ? rawDealer : null;
   let listingId = id;
   if (id) {
     const { error } = await supabase.from("listings").update({ ...fields, title: "" }).eq("id", id);
@@ -41,7 +45,7 @@ export async function saveListing(_prev: ActionState, formData: FormData): Promi
   } else {
     const { data, error } = await supabase
       .from("listings")
-      .insert({ ...fields, title: "", slug: "x", seller_id: user.id, status: "draft" })
+      .insert({ ...fields, title: "", slug: "x", seller_id: user.id, status: "draft", dealer_id: dealerId })
       .select("id")
       .single();
     if (error || !data) return { error: friendly(error) };
