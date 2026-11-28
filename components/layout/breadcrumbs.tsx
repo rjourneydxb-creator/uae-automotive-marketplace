@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { site } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
 

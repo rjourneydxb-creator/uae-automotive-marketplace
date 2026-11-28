@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { BadgeCheck, MapPin } from "lucide-react";
 import { dealerLogoUrl, type PublicDealer } from "@/lib/data/dealers";
 

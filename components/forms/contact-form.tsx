@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { sendContactMessage } from "@/app/(public)/actions";
+import { sendContactMessage } from "@/app/[locale]/(public)/actions";
 import { FormField, Honeypot } from "./form-field";
 
 export function ContactForm() {

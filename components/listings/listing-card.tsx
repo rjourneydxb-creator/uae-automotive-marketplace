@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Gauge, MapPin, Phone } from "lucide-react";
 import { formatAed } from "@/lib/utils";
 import { coverImage, listingPath, locationLabel, publicImageUrl, whatsappLink, type ListingSummary } from "@/lib/listings";

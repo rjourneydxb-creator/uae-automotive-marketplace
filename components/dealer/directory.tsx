@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { DealerCard } from "@/components/dealer/dealer-card";
 import { Button } from "@/components/ui/button";

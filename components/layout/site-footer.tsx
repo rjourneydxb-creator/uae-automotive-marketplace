@@ -1,34 +1,35 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
+import { T, type DictKey } from "@/components/i18n/t";
 import { site } from "@/lib/site";
 
-const columns = [
+const columns: { title: DictKey; links: { label: DictKey; href: string }[] }[] = [
   {
-    title: "Buy",
+    title: "footer.buy",
     links: [
-      { label: "Cars for sale", href: "/cars-for-sale/" },
-      { label: "Used cars", href: "/used-cars-for-sale/" },
-      { label: "New cars", href: "/new-cars-for-sale/" },
-      { label: "Luxury cars", href: "/luxury-cars-for-sale/" },
-      { label: "Electric cars", href: "/electric-cars-for-sale/" },
+      { label: "footer.carsForSale", href: "/cars-for-sale/" },
+      { label: "footer.usedCars", href: "/used-cars-for-sale/" },
+      { label: "footer.newCars", href: "/new-cars-for-sale/" },
+      { label: "footer.luxuryCars", href: "/luxury-cars-for-sale/" },
+      { label: "footer.electricCars", href: "/electric-cars-for-sale/" },
     ],
   },
   {
-    title: "Sell",
+    title: "footer.sell",
     links: [
-      { label: "Sell your car", href: "/sell-your-car/" },
-      { label: "Dealer sign-up", href: "/dealer-register/" },
-      { label: "Car dealers", href: "/car-dealers/" },
-      { label: "Car loan calculator", href: "/car-loan-calculator/" },
-      { label: "Car guides", href: "/car-guides/" },
+      { label: "footer.sellYourCar", href: "/sell-your-car/" },
+      { label: "footer.dealerSignup", href: "/dealer-register/" },
+      { label: "footer.carDealers", href: "/car-dealers/" },
+      { label: "footer.loanCalculator", href: "/car-loan-calculator/" },
+      { label: "footer.guides", href: "/car-guides/" },
     ],
   },
   {
-    title: "Company",
+    title: "footer.company",
     links: [
-      { label: "About us", href: "/about-us/" },
-      { label: "Contact us", href: "/contact-us/" },
-      { label: "Terms of use", href: "/terms/" },
-      { label: "Privacy policy", href: "/privacy-policy/" },
+      { label: "footer.about", href: "/about-us/" },
+      { label: "footer.contact", href: "/contact-us/" },
+      { label: "footer.terms", href: "/terms/" },
+      { label: "footer.privacy", href: "/privacy-policy/" },
     ],
   },
 ];
@@ -39,16 +40,16 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-4">
         <div>
           <p className="font-bold text-primary">{site.name}</p>
-          <p className="mt-2 text-sm text-muted-foreground">New and used cars across the UAE.</p>
+          <p className="mt-2 text-sm text-muted-foreground"><T k="footer.tagline" /></p>
         </div>
         {columns.map((col) => (
           <div key={col.title}>
-            <p className="text-sm font-semibold">{col.title}</p>
+            <p className="text-sm font-semibold"><T k={col.title} /></p>
             <ul className="mt-2 space-y-1 text-sm">
               {col.links.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="text-muted-foreground hover:text-foreground">
-                    {l.label}
+                    <T k={l.label} />
                   </Link>
                 </li>
               ))}
@@ -57,7 +58,7 @@ export function SiteFooter() {
         ))}
       </div>
       <p className="border-t py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {site.name}. All prices in AED.
+        © {new Date().getFullYear()} {site.name}. <T k="footer.rights" />
       </p>
     </footer>
   );

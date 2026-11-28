@@ -5,7 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { sendEnquiry } from "@/app/(public)/actions";
+import { sendEnquiry } from "@/app/[locale]/(public)/actions";
 import { FormField, Honeypot } from "./form-field";
 
 export function EnquiryForm({ listingId, title }: { listingId: string; title: string }) {

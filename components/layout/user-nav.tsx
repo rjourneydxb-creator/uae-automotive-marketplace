@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/env";
+import { useT } from "@/components/i18n/use-locale";
 
 // Client-side so public pages stay static; the dashboard itself checks the session on the server.
 export function UserNav() {
+  const t = useT();
   const [signedIn, setSignedIn] = useState<boolean | null>(hasSupabaseEnv() ? null : false);
 
   useEffect(() => {
@@ -22,15 +24,15 @@ export function UserNav() {
 
   return signedIn ? (
     <Button asChild size="sm" variant="outline">
-      <Link href="/dashboard/">My account</Link>
+      <Link href="/dashboard/">{t.nav.account}</Link>
     </Button>
   ) : (
     <>
       <Button asChild size="sm" variant="ghost">
-        <Link href="/login/">Log in</Link>
+        <Link href="/login/">{t.nav.login}</Link>
       </Button>
       <Button asChild size="sm">
-        <Link href="/register/">Sign up</Link>
+        <Link href="/register/">{t.nav.signup}</Link>
       </Button>
     </>
   );

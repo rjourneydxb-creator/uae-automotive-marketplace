@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ListingCard } from "@/components/listings/listing-card";
 import { FilterForm } from "@/components/search/filter-form";

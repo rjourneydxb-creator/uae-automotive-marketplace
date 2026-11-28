@@ -5,7 +5,7 @@ import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { reportListing } from "@/app/(public)/actions";
+import { reportListing } from "@/app/[locale]/(public)/actions";
 import { REPORT_REASONS } from "@/lib/validation/listing";
 import { FormField, Honeypot } from "./form-field";
 
