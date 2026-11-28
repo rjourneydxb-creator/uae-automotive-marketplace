@@ -2,7 +2,10 @@
 export const site = {
   name: "AutoSouq UAE",
   shortName: "AutoSouq",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Production sets NEXT_PUBLIC_SITE_URL; previews fall back to their own Vercel URL.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
   description:
     "Find new and used cars for sale in Dubai, Abu Dhabi and across the UAE. Compare prices, browse dealers and contact sellers.",
   defaultTitle: "Cars for Sale in UAE | New, Used & Luxury Cars",
