@@ -33,7 +33,7 @@ export const LISTING_SUMMARY_SELECT = `
   regional_spec, is_featured, is_demo, dealer_id, contact_phone, contact_whatsapp, published_at,
   make:vehicle_makes(name, slug),
   model:vehicle_models(name, slug),
-  location:locations(name, slug, parent:locations(name, slug)),
+  location:locations(name, slug, parent:parent_id(name, slug)),
   images:listing_images(storage_path, is_cover, alt_text, sort_order)
 `;
 
@@ -61,7 +61,8 @@ export function publicImageUrl(path: string) {
 /** "Dubai Marina, Dubai" or "Dubai" */
 export function locationLabel(l: Pick<ListingSummary, "location">) {
   if (!l.location) return null;
-  return l.location.parent ? `${l.location.name}, ${l.location.parent.name}` : l.location.name;
+  const parent = Array.isArray(l.location.parent) ? l.location.parent[0] : l.location.parent;
+  return parent?.name ? `${l.location.name}, ${parent.name}` : l.location.name;
 }
 
 export function whatsappLink(number: string, text: string) {
