@@ -1,16 +1,16 @@
 import type { MetadataRoute } from "next";
+import { allowIndexing } from "@/lib/flags";
 import { site } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
-  const isProduction = process.env.VERCEL_ENV === "production";
   return {
-    rules: isProduction
+    rules: allowIndexing
       ? {
           userAgent: "*",
           allow: "/",
           disallow: ["/admin/", "/dashboard/", "/dealer-dashboard/", "/login/", "/register/", "/api/", "/auth/"],
         }
-      : // Preview and local deployments are never indexed.
+      : // Previews, local builds and production before launch are never indexed.
         { userAgent: "*", disallow: "/" },
     sitemap: `${site.url}/sitemap.xml`,
   };

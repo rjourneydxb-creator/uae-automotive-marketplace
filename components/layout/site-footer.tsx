@@ -8,6 +8,8 @@ const columns = [
       { label: "Cars for sale", href: "/cars-for-sale/" },
       { label: "Used cars", href: "/used-cars-for-sale/" },
       { label: "New cars", href: "/new-cars-for-sale/" },
+      { label: "Luxury cars", href: "/luxury-cars-for-sale/" },
+      { label: "Electric cars", href: "/electric-cars-for-sale/" },
     ],
   },
   {
@@ -22,6 +24,8 @@ const columns = [
     links: [
       { label: "About us", href: "/about-us/" },
       { label: "Contact us", href: "/contact-us/" },
+      { label: "Terms of use", href: "/terms/" },
+      { label: "Privacy policy", href: "/privacy-policy/" },
     ],
   },
 ];
