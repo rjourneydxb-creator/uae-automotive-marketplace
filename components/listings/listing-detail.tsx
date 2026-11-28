@@ -7,6 +7,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ListingCard } from "@/components/listings/listing-card";
 import { Gallery } from "@/components/listings/gallery";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
+import { ReportForm } from "@/components/forms/report-form";
+import { SaveButton } from "@/components/listings/save-button";
 import { Button } from "@/components/ui/button";
 import { getListingByPublicId, type ListingDetail } from "@/lib/data/listing";
 import { getSimilarListings } from "@/lib/search/query";
@@ -144,6 +146,7 @@ export async function ListingDetailPage({ condition, param }: { condition: "new"
               </p>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
+              <SaveButton listingId={l.id} returnTo={canonical} />
               {phone && (
                 <Button asChild variant="outline"><a href={`tel:${phone}`}><Phone className="size-4" aria-hidden />Call</a></Button>
               )}
@@ -160,9 +163,8 @@ export async function ListingDetailPage({ condition, param }: { condition: "new"
             <h2 className="mb-3 font-semibold">Message the seller</h2>
             <EnquiryForm listingId={l.id} title={name} />
           </div>
-          <p className="px-1 text-xs text-muted-foreground">
-            Never pay a deposit before seeing the car and its papers in person. <Link href="/contact-us/" className="underline">Report this listing</Link>
-          </p>
+          <p className="px-1 text-xs text-muted-foreground">Never pay a deposit before seeing the car and its papers in person.</p>
+          <ReportForm listingId={l.id} />
         </aside>
       </div>
 

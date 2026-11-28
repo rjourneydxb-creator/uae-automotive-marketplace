@@ -33,3 +33,11 @@ export async function requireRole(roles: AppRole[]) {
   if (!roles.includes(role)) redirect("/dashboard/");
   return user;
 }
+
+/** Moderators and admins. Admin-only actions check the role again. */
+export async function requireStaff(next = "/admin/") {
+  const user = await requireUser(next);
+  const role = user.profile?.role;
+  if (role !== "admin" && role !== "moderator") redirect("/dashboard/");
+  return user;
+}
