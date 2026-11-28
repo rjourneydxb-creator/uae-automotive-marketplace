@@ -1,6 +1,5 @@
 import Link from "@/components/i18n/link";
 import { mainNav, site } from "@/lib/site";
-import { Suspense } from "react";
 import { UserNav } from "./user-nav";
 import { T } from "@/components/i18n/t";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
@@ -20,7 +19,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-2">
-          <Suspense fallback={null}><LanguageSwitcher /></Suspense>
+          <LanguageSwitcher />
           <UserNav />
         </div>
       </div>

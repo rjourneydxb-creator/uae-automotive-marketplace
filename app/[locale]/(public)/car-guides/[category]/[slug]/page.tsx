@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -15,14 +15,14 @@ function find(category: string, slug: string) {
   return GUIDES.find((g) => g.category === category && g.slug === slug);
 }
 
-export async function generateMetadata({ params }: PageProps<"/car-guides/[category]/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/car-guides/[category]/[slug]">): Promise<Metadata> {
   const { category, slug } = await params;
   const g = find(category, slug);
   if (!g) return {};
   return { title: g.title, description: g.description, alternates: { canonical: guidePath(g) }, openGraph: { type: "article", title: g.title, description: g.description, url: guidePath(g) } };
 }
 
-export default async function GuidePage({ params }: PageProps<"/car-guides/[category]/[slug]">) {
+export default async function GuidePage({ params }: PageProps<"/[locale]/car-guides/[category]/[slug]">) {
   const { category, slug } = await params;
   const g = find(category, slug);
   if (!g) notFound();

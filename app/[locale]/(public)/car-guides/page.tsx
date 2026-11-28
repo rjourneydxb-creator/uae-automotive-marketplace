@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { GUIDE_CATEGORIES, GUIDES, guidePath } from "@/lib/guides";
 

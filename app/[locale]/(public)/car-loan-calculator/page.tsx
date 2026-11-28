@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { LoanCalculator } from "@/components/tools/loan-calculator";
 import { JsonLd } from "@/components/seo/json-ld";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { GUIDE_CATEGORIES, GUIDES, guidePath } from "@/lib/guides";
@@ -9,14 +9,14 @@ export function generateStaticParams() {
   return Object.keys(GUIDE_CATEGORIES).map((category) => ({ category }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/car-guides/[category]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/car-guides/[category]">): Promise<Metadata> {
   const { category } = await params;
   const cat = GUIDE_CATEGORIES[category as keyof typeof GUIDE_CATEGORIES];
   if (!cat) return {};
   return { title: `${cat.name} Guides`, description: cat.description, alternates: { canonical: `/car-guides/${category}/` } };
 }
 
-export default async function CategoryPage({ params }: PageProps<"/car-guides/[category]">) {
+export default async function CategoryPage({ params }: PageProps<"/[locale]/car-guides/[category]">) {
   const { category } = await params;
   const cat = GUIDE_CATEGORIES[category as keyof typeof GUIDE_CATEGORIES];
   if (!cat) notFound();

@@ -32,6 +32,6 @@ export function localizePath(href: string, locale: Locale) {
 
 /** Removes the /ar prefix, giving the English path. */
 export function stripLocale(pathname: string) {
-  if (pathname === "/ar" || pathname === "/ar/") return "/";
-  return pathname.startsWith("/ar/") ? pathname.slice(3) : pathname;
+  const m = pathname.match(/^\/(ar|en)(\/.*)?$/);
+  return m ? m[2] || "/" : pathname;
 }

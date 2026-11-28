@@ -47,3 +47,9 @@
     font-family: var(--font-sans);
   }
 }
+
+/* Arabic pages: Geist has no Arabic letters, so use well-hinted system Arabic fonts first. */
+[lang="ar"] {
+  font-family: "Segoe UI", "Noto Sans Arabic", "Geeza Pro", Tahoma, var(--font-sans);
+  line-height: 1.7;
+}

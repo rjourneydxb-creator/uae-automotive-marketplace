@@ -3,8 +3,9 @@ import Link from "@/components/i18n/link";
 import { Gauge, MapPin, Phone } from "lucide-react";
 import { formatAed } from "@/lib/utils";
 import { coverImage, listingPath, locationLabel, publicImageUrl, whatsappLink, type ListingSummary } from "@/lib/listings";
-import { REGIONAL_SPECS } from "@/lib/search/filters";
 import { CarPlaceholder } from "./car-placeholder";
+import { T } from "@/components/i18n/t";
+import { EnumText } from "@/components/i18n/enum-text";
 
 export function ListingCard({ listing, priority = false }: { listing: ListingSummary; priority?: boolean }) {
   const href = listingPath(listing);
@@ -28,8 +29,8 @@ export function ListingCard({ listing, priority = false }: { listing: ListingSum
           <CarPlaceholder label={`${listing.title}: no photo yet`} />
         )}
         <div className="absolute start-2 top-2 flex gap-1">
-          {listing.is_featured && <span className="rounded bg-accent px-2 py-0.5 text-xs font-semibold text-white">Featured</span>}
-          {listing.is_demo && <span className="rounded bg-foreground/70 px-2 py-0.5 text-xs text-white">Demo</span>}
+          {listing.is_featured && <span className="rounded bg-accent px-2 py-0.5 text-xs font-semibold text-white"><T k="card.featured" /></span>}
+          {listing.is_demo && <span className="rounded bg-foreground/70 px-2 py-0.5 text-xs text-white"><T k="card.demo" /></span>}
         </div>
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -46,15 +47,15 @@ export function ListingCard({ listing, priority = false }: { listing: ListingSum
         </ul>
         <div className="flex flex-wrap gap-1.5 text-xs">
           {listing.regional_spec && (
-            <span className="rounded border px-1.5 py-0.5">{REGIONAL_SPECS[listing.regional_spec as keyof typeof REGIONAL_SPECS]} spec</span>
+            <span className="rounded border px-1.5 py-0.5"><EnumText group="spec" value={listing.regional_spec} /> <T k="card.spec" /></span>
           )}
-          <span className="rounded border px-1.5 py-0.5">{listing.dealer_id ? "Dealer" : "Private seller"}</span>
-          {listing.condition === "new" && <span className="rounded border px-1.5 py-0.5">New</span>}
+          <span className="rounded border px-1.5 py-0.5">{listing.dealer_id ? <T k="card.dealer" /> : <T k="card.private" />}</span>
+          {listing.condition === "new" && <span className="rounded border px-1.5 py-0.5"><T k="card.new" /></span>}
         </div>
         <div className="mt-auto flex gap-2 pt-2">
           {listing.contact_phone && (
             <a href={`tel:${listing.contact_phone}`} className="flex flex-1 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-sm hover:bg-muted" data-event="seller_phone_clicked">
-              <Phone className="h-3.5 w-3.5" aria-hidden /> Call
+              <Phone className="h-3.5 w-3.5" aria-hidden /> <T k="card.call" />
             </a>
           )}
           {listing.contact_whatsapp && (
@@ -65,11 +66,11 @@ export function ListingCard({ listing, priority = false }: { listing: ListingSum
               className="flex flex-1 items-center justify-center rounded-md border px-2 py-1.5 text-sm hover:bg-muted"
               data-event="seller_whatsapp_clicked"
             >
-              WhatsApp
+              <T k="card.whatsapp" />
             </a>
           )}
           <Link href={href} className="flex flex-1 items-center justify-center rounded-md bg-primary px-2 py-1.5 text-sm text-primary-foreground hover:bg-primary/90">
-            View
+            <T k="card.view" />
           </Link>
         </div>
       </div>
