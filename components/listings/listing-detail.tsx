@@ -66,7 +66,7 @@ export async function ListingDetailPage({ condition, param }: { condition: "new"
   const whatsapp = l.dealer?.whatsapp ?? l.contact_whatsapp;
   const sellerName = l.dealer?.business_name ?? l.contact_name ?? "Private seller";
   const listPage = l.condition === "new" ? { name: "New cars", href: "/new-cars-for-sale/" } : { name: "Used cars", href: "/used-cars-for-sale/" };
-  const makeHref = `${listPage.href}?make=${l.make?.slug ?? ""}`;
+  const makeHref = `/cars-for-sale/${l.make?.slug ?? ""}/`;
 
   const specs: [string, string | number | null][] = [
     ["Year", l.year],
@@ -91,7 +91,7 @@ export async function ListingDetailPage({ condition, param }: { condition: "new"
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
-      <Breadcrumbs items={[listPage, ...(l.make ? [{ name: l.make.name, href: makeHref }] : []), { name: name, href: canonical }]} />
+      <Breadcrumbs items={[listPage, ...(l.make ? [{ name: l.make.name, href: makeHref }] : []), ...(l.make && l.model ? [{ name: l.model.name, href: `${makeHref}${l.model.slug}/` }] : []), { name: name, href: canonical }]} />
 
       {l.is_demo && (
         <p role="note" className="mt-4 rounded-md border border-accent/40 bg-accent/10 px-4 py-2 text-sm">
